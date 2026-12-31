@@ -41,20 +41,25 @@ jobs:
         run: |
           cmake -S . -B build -DCMAKE_TOOLCHAIN_FILE=$PWD/mingw.cmake -DCMAKE_BUILD_TYPE=Release
           cmake --build build --parallel
-      - uses: actions/upload-artifact@v4
-        with:
-          name: tubemaster-exe
-          path: |
-            build/tubemaster.exe
-            build/tubemaster_tests.exe
+      # Passage à la machine Windows par une branche (le stockage d'artefacts du compte est limité).
+      - name: Exe déposé sur la branche binaires
+        run: |
+          mkdir bin && cp build/tubemaster.exe build/tubemaster_tests.exe bin/
+          cd bin
+          git init -q -b binaires
+          git config user.name "banc-essai"
+          git config user.email "banc-essai@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Exe $GITHUB_SHA"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" binaires
 
   windows-test:
     needs: build
     runs-on: windows-latest
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v4
         with:
-          name: tubemaster-exe
+          ref: binaires
           path: app
       - name: Tests unitaires
         run: app/tubemaster_tests.exe
