@@ -113,6 +113,7 @@ add_executable(tubemaster WIN32
 target_include_directories(tubemaster PRIVATE ${stb_SOURCE_DIR} third_party/webview2)
 target_link_libraries(tubemaster PRIVATE swcore sw_imgui ${SW_SDL2_TARGETS} ${SW_CURL_TARGETS} ${CMAKE_DL_LIBS})
 if(WIN32)
+  target_sources(tubemaster PRIVATE res/tubemaster.rc)   # icône de l'exe et de la fenêtre
   target_link_libraries(tubemaster PRIVATE ole32 shell32 uuid advapi32)
 endif()
 if(MSVC)

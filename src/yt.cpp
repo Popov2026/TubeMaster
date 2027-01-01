@@ -449,6 +449,9 @@ std::string youtube_search_url(const std::string& q) { return "https://www.youtu
 
 // ── yt-dlp ──────────────────────────────────────────────────────────────────
 const char* format_name(Format f) { return f == Format::MKV ? "MKV" : f == Format::MP4 ? "MP4" : "MP3"; }
+std::string short_format(Format f, Quality q) {
+    return std::string(format_name(f)) + (q == Quality::Max ? " max" : f == Format::MP3 ? " 192k" : " 720p");
+}
 const char* quality_name(Quality q, Format f) {
     if (f == Format::MP3) return q == Quality::Max ? "qualité max" : "192 kb/s";
     return q == Quality::Max ? "taille maxi" : "720p";

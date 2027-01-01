@@ -52,6 +52,7 @@ enum class Format { MKV, MP4, MP3 };
 enum class Quality { Max, P720 };
 const char* format_name(Format f);
 const char* quality_name(Quality q, Format f);
+std::string short_format(Format f, Quality q);   // « MP4 720p », « MP3 max »
 struct Job {
     std::string url;
     Format format = Format::MKV;

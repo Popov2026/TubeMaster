@@ -65,6 +65,8 @@ bool load_library(const std::string& path, Library& out) {
             get(v, "arch_channel_url", x.arch_channel_url); get(v, "arch_date", x.arch_date);
             get(v, "arch_first", x.arch_first); get(v, "arch_last", x.arch_last); get(v, "arch_snaps", x.arch_snaps);
             get(v, "note", x.note);
+            get(v, "format", x.format); get(v, "quality", x.quality);
+            if (x.format < 0 || x.format > 2 || x.quality < 0 || x.quality > 1) x.format = x.quality = -1;
             x.status = Status(st >= 0 && st <= 4 ? st : 0);
             x.added = time_t(added);
             x.checked = time_t(checked);
@@ -105,6 +107,7 @@ std::string serialize_library(const Library& lib) {
             e["arch_last"] = v.arch_last;
         }
         if (!v.note.empty()) e["note"] = v.note;
+        if (v.format >= 0) { e["format"] = v.format; e["quality"] = v.quality; }
         arr.push_back(std::move(e));
     }
     j["videos"] = std::move(arr);

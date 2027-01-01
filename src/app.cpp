@@ -155,6 +155,7 @@ App::ImportStats App::import_text(const std::string& text, const std::string& li
     if (!list.empty()) add_list(list);
     for (auto& l : links) {
         ++st.links;
+        st.ids.push_back(l.id);
         if (tub::Video* v = find(l.id)) {
             ++st.known;
             if (!list.empty() && std::find(v->lists.begin(), v->lists.end(), list) == v->lists.end()) v->lists.push_back(list);
@@ -177,7 +178,30 @@ App::ImportStats App::import_text(const std::string& text, const std::string& li
     return st;
 }
 
+void App::ask_format(const std::vector<std::string>& ids) {
+    if (selftest_ || ids.empty()) return;
+    if (fmt_ids_.empty()) {
+        // Proposition de départ : le format du premier lien, sinon celui de l'onglet Export.
+        const tub::Video* v = find(ids.front());
+        bool own = v && v->format >= 0;
+        fmt_format_ = own ? v->format : lib_.cfg.format;
+        fmt_quality_ = own ? v->quality : lib_.cfg.quality;
+    }
+    std::unordered_map<std::string, bool> seen;
+    for (auto& id : fmt_ids_) seen[id] = true;
+    for (auto& id : ids) if (seen.emplace(id, true).second) fmt_ids_.push_back(id);
+}
+
+void App::set_format(const std::vector<std::string>& ids, int format, int quality) {
+    for (auto& id : ids)
+        if (tub::Video* v = find(id)) { v->format = format; v->quality = quality; }
+    log("Format de " + std::to_string(ids.size()) + " lien(s) : " +
+        (format < 0 ? std::string("celui de l'onglet Export") : yt::short_format(yt::Format(format), yt::Quality(quality))) + ".");
+    save_soon();
+}
+
 void App::import_files(const std::vector<std::string>& paths) {
+    std::vector<std::string> ids;
     for (auto& p : paths) {
         std::string text = tub::read_file(p);
         std::string list = tub::list_name_from_path(p);
@@ -186,8 +210,10 @@ void App::import_files(const std::vector<std::string>& paths) {
             std::to_string(st.added) + " nouveau(x), " + std::to_string(st.known) + " déjà présent(s) → liste « " + list + " ».");
         if (!st.links) log("Aucun lien YouTube trouvé dans ce fichier.");
         cur_list_ = list;
+        ids.insert(ids.end(), st.ids.begin(), st.ids.end());
     }
     rows_dirty_ = true;
+    ask_format(ids);
 }
 
 void App::paste_links() {
@@ -197,6 +223,7 @@ void App::paste_links() {
     std::string list = cur_list_.empty() || cur_list_[0] == '\xC2' ? std::string() : cur_list_;
     ImportStats st = import_text(text, list);
     log("Presse-papiers : " + std::to_string(st.links) + " lien(s), " + std::to_string(st.added) + " nouveau(x).");
+    ask_format(st.ids);
 }
 
 void App::on_drop_file(const std::string& path) {
@@ -208,6 +235,7 @@ void App::on_drop_file(const std::string& path) {
 void App::on_drop_text(const std::string& text) {
     ImportStats st = import_text(text, cur_list_.empty() || cur_list_[0] == '\xC2' ? std::string() : cur_list_);
     log("Glisser-déposer : " + std::to_string(st.added) + " nouveau(x) lien(s).");
+    ask_format(st.ids);
 }
 
 void App::remove_videos(const std::vector<std::string>& ids) {
@@ -512,6 +540,7 @@ void App::start_channel_import() {
     args.insert(args.end(), urls.begin(), urls.end());
     ch_list_ = name;
     ch_count_ = 0;
+    ch_ids_.clear();
     add_list(name);
     cur_list_ = name;
     rows_dirty_ = true;
@@ -526,6 +555,7 @@ void App::start_channel_import() {
                     ImportStats st = import_text(yt::watch_url(id), ch_list_);
                     if (tub::Video* v = find(id)) if (v->title.empty() && !title.empty()) v->title = title;
                     ch_count_ += st.links;
+                    ch_ids_.insert(ch_ids_.end(), st.ids.begin(), st.ids.end());
                 });
             } else if (line.find("ERROR") != std::string::npos) {
                 post_main([this, line] { log("yt-dlp : " + line.substr(0, 200)); });
@@ -536,6 +566,7 @@ void App::start_channel_import() {
                 ch_running_ = false;
                 log("Import de chaîne terminé : " + std::to_string(ch_count_) + " vidéo(s) dans « " + ch_list_ + " »" +
                     (code ? " (yt-dlp a signalé des erreurs)" : "") + ".");
+                ask_format(ch_ids_);
             });
         },
         &err);
@@ -709,23 +740,25 @@ void App::update_ytdlp() {
 
 // ── export ───────────────────────────────────────────────────────────────────
 void App::enqueue(const std::vector<std::string>& ids) {
+    std::string formats;
     int n = 0;
     for (auto& id : ids) {
         tub::Video* v = find(id);
-        enqueue_url(yt::watch_url(id), v ? display_title(*v) : id);
+        enqueue_url(yt::watch_url(id), v ? display_title(*v) : id, v ? v->format : -1, v ? v->quality : -1);
+        std::string f = yt::short_format(jobs_.back().format, jobs_.back().quality);
+        if (formats.find(f) == std::string::npos) formats += (formats.empty() ? "" : ", ") + f;
         ++n;
     }
-    log(std::to_string(n) + " lien(s) ajouté(s) à la file d'export (" + yt::format_name(yt::Format(lib_.cfg.format)) + ", " +
-        yt::quality_name(yt::Quality(lib_.cfg.quality), yt::Format(lib_.cfg.format)) + ").");
+    log(std::to_string(n) + " lien(s) ajouté(s) à la file d'export (" + formats + ").");
 }
 
-void App::enqueue_url(const std::string& url, const std::string& title) {
+void App::enqueue_url(const std::string& url, const std::string& title, int format, int quality) {
     DlJob j;
     j.url = url;
     j.id = yt::extract_id(url);
     j.title = title.empty() ? url : title;
-    j.format = yt::Format(lib_.cfg.format);
-    j.quality = yt::Quality(lib_.cfg.quality);
+    j.format = yt::Format(format < 0 ? lib_.cfg.format : format);
+    j.quality = yt::Quality(format < 0 ? lib_.cfg.quality : quality);
     jobs_.push_back(std::move(j));
 }
 

@@ -124,7 +124,12 @@ static void test_library() {
     v.lists = {"Youtube", "Favoris"};
     v.arch_snaps = 2;
     v.arch_title = "Retrouvé";
+    v.format = 1;
+    v.quality = 1;
     lib.videos.push_back(v);
+    tub::Video w;                       // sans choix de format : -1 conservé
+    w.id = "jNQXAC9IVRw";
+    lib.videos.push_back(w);
     lib.lists = {"Youtube", "Favoris"};
     lib.cfg.dest_dir = "D:\\youtube";
     lib.cfg.format = 2;
@@ -132,8 +137,11 @@ static void test_library() {
     CHECK(tub::write_file_atomic("tm_test.json", s));
     tub::Library back;
     CHECK(tub::load_library("tm_test.json", back));
-    CHECK(back.videos.size() == 1 && back.videos[0].title == "Titre é" && back.videos[0].status == tub::Status::Removed);
+    CHECK(back.videos.size() == 2 && back.videos[0].title == "Titre é" && back.videos[0].status == tub::Status::Removed);
     CHECK(back.videos[0].lists.size() == 2 && back.videos[0].arch_title == "Retrouvé" && back.cfg.format == 2);
+    CHECK(back.videos[0].format == 1 && back.videos[0].quality == 1);
+    CHECK(back.videos[1].format == -1 && back.videos[1].quality == -1);
+    CHECK(yt::short_format(yt::Format::MP4, yt::Quality::P720) == "MP4 720p" && yt::short_format(yt::Format::MP3, yt::Quality::P720) == "MP3 192k");
     CHECK(back.lists.size() == 2 && back.cfg.dest_dir == "D:\\youtube");
     CHECK(tub::list_name_from_path("C:\\x\\Youtube.txt") == "Youtube" || tub::list_name_from_path("/x/Youtube.txt") == "Youtube");
     std::remove("tm_test.json");

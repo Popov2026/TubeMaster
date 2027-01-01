@@ -16,6 +16,9 @@ Onglet Liens
   « Youtube »). Glisser-déposer accepté. Les doublons sont détectés.
 - « Coller les liens » : tous les liens YouTube du presse-papiers.
 - « Chaîne ou playlist » : @chaîne, URL de chaîne ou de playlist → toutes ses vidéos (yt-dlp).
+- Après chaque import, une fenêtre demande le format de téléchargement (MKV, MP4, MP3 et qualité)
+  des liens importés. Pour le changer ensuite : sélection puis « Format… » (ou clic droit).
+  Colonne « Format » : en gris, le réglage de l'onglet Export s'applique.
 - Tri : menu « Trier par », bouton ↑/↓, bouton « Trier », ou clic sur un en-tête de colonne.
 - Sélection : clic, Ctrl+clic, Maj+clic, Ctrl+A. Double-clic : lecture (ou origine si mort).
 - Statut vérifié automatiquement : En ligne / Supprimée / Privée.
@@ -27,7 +30,7 @@ La page YouTube s'affiche dans la fenêtre. Pg.Préc / Pg.Suiv : vidéo précéd
 
 Onglet Export
 -------------
-Format MKV, MP4 ou MP3 ; qualité « taille maxi » ou 720p (MP3 : qualité max ou 192 kb/s).
+Format par défaut (liens sans format choisi) : MKV, MP4 ou MP3 ; qualité « taille maxi » ou 720p (MP3 : qualité max ou 192 kb/s).
 Il faut yt-dlp.exe et ffmpeg.exe (boutons « Télécharger » si absents) ; deno.exe est demandé
 par les versions récentes de yt-dlp pour YouTube (bouton « Télécharger » aussi).
 Si YouTube répond « Sign in to confirm you're not a bot », choisissez votre fichier

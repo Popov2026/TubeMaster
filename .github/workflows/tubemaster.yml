@@ -153,6 +153,7 @@ jobs:
           Mode d'emploi : LISEZMOI.txt.
 
           - Liens : import de fichiers .txt (une liste par fichier), chaînes et playlists, tri, statut en ligne / supprimée / privée, date de mise en ligne, miniatures conservées, rangement par chaîne.
+          - Format de téléchargement (MKV, MP4, MP3 et qualité) demandé après chaque import, propre à chaque lien et modifiable ensuite.
           - Lecteur YouTube intégré.
           - Export MKV / MP4 / MP3, taille maxi ou 720p (yt-dlp, ffmpeg et deno installés automatiquement).
           - Liens morts : titre, chaîne et date retrouvés dans la Wayback Machine ; Filmot, Ghostarchive, archive.today dans le navigateur intégré.

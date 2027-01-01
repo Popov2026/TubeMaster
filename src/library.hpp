@@ -20,6 +20,7 @@ struct Video {
     int order = 0;                   // ordre d'import (tri « ordre d'origine »)
     std::vector<std::string> lists;  // listes (fichiers importés, chaînes, listes créées)
     std::string file;                // dernier fichier exporté
+    int format = -1, quality = -1;   // format choisi pour ce lien (-1 : celui de l'onglet Export)
     // Retrouvé dans les archives (lien mort).
     std::string arch_title, arch_channel, arch_channel_url, arch_date, arch_first, arch_last;
     int arch_snaps = -1;             // -1 : pas encore cherché

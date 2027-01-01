@@ -86,10 +86,13 @@ private:
     tub::Video* find(const std::string& id);
     void reindex();
     void add_list(const std::string& name);
-    struct ImportStats { int links = 0, added = 0, known = 0; };
+    struct ImportStats { int links = 0, added = 0, known = 0; std::vector<std::string> ids; };
     ImportStats import_text(const std::string& text, const std::string& list);
     void import_files(const std::vector<std::string>& paths);
     void paste_links();
+    // Fenêtre « Format de téléchargement » pour ces liens (après un import, ou bouton « Format… »).
+    void ask_format(const std::vector<std::string>& ids);
+    void set_format(const std::vector<std::string>& ids, int format, int quality);   // -1 : réglage de l'onglet Export
     void remove_videos(const std::vector<std::string>& ids);
     void remove_from_list(const std::vector<std::string>& ids, const std::string& list);
     void add_to_list(const std::vector<std::string>& ids, const std::string& list);
@@ -134,7 +137,7 @@ private:
     void download_tool(const std::string& name);
     void update_ytdlp();
     void enqueue(const std::vector<std::string>& ids);
-    void enqueue_url(const std::string& url, const std::string& title);
+    void enqueue_url(const std::string& url, const std::string& title, int format = -1, int quality = -1);
     void start_downloads();
     void stop_downloads();
     void next_download();
@@ -196,10 +199,13 @@ private:
     std::shared_ptr<Process> ch_proc_;
     std::string ch_list_;
     int ch_count_ = 0;
+    std::vector<std::string> ch_ids_;   // vidéos reçues : format demandé à la fin
     bool ch_running_ = false;
     std::deque<std::string> check_queue_;
     int check_inflight_ = 0, check_total_ = 0, check_done_ = 0;
     std::string confirm_delete_;        // « sel » ou nom de liste
+    std::vector<std::string> fmt_ids_;  // liens dont le format est demandé (vide : fenêtre fermée)
+    int fmt_format_ = 0, fmt_quality_ = 0;
 
     // Lecteur
     std::unique_ptr<WebView> web_;

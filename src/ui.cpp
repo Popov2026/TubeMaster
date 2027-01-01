@@ -334,14 +334,20 @@ void App::draw_links_table() {
     if (accent_button("⇅  Trier", ACCENT2)) { rows_dirty_ = true; log("Liste triée par « " + std::string(sorts[lib_.cfg.sort]) + " »."); }
     ImGui::SameLine();
     ImGui::TextColored(FG2, "%d lien(s)", int(rows_.size()));
+    ImGui::SameLine();
+    if (ImGui::Button("Enregistrer (.txt)")) export_list_txt();
+    auto sel = selected_ids();
+    if (!sel.empty()) { ImGui::SameLine(); ImGui::TextColored(ACCENT2, "%d sélectionné(s)", int(sel.size())); }
 
     // Actions sur la sélection.
-    auto sel = selected_ids();
     ImGui::BeginDisabled(sel.empty());
     if (accent_button("▶ Lire", ACCENT)) play(sel.front());
     ImGui::SameLine();
     if (ImGui::Button("↓ Exporter")) { enqueue(sel); }
-    if (ImGui::IsItemHovered()) ImGui::SetTooltip("Ajouter à la file d'export (format choisi dans l'onglet Export)");
+    if (ImGui::IsItemHovered()) ImGui::SetTooltip("Ajouter à la file d'export, chaque lien dans son format (colonne Format)");
+    ImGui::SameLine();
+    if (ImGui::Button("Format…")) ask_format(sel);
+    if (ImGui::IsItemHovered()) ImGui::SetTooltip("Choisir le format de téléchargement des liens sélectionnés");
     ImGui::SameLine();
     if (ImGui::Button("✝ Origine")) dead_search(sel.front());
     ImGui::SameLine();
@@ -377,15 +383,12 @@ void App::draw_links_table() {
         for (size_t i : rows_) all.push_back(lib_.videos[i].id);
         check_ids(all);
     }
-    ImGui::SameLine();
-    if (ImGui::Button("Enregistrer (.txt)")) export_list_txt();
-    if (!sel.empty()) { ImGui::SameLine(); ImGui::TextColored(ACCENT2, "%d sélectionné(s)", int(sel.size())); }
 
     ImGuiTableFlags tf = ImGuiTableFlags_ScrollY | ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerV |
                          ImGuiTableFlags_Resizable | ImGuiTableFlags_Sortable | ImGuiTableFlags_SizingFixedFit |
                          ImGuiTableFlags_Hideable;
     ImGui::PushStyleVar(ImGuiStyleVar_CellPadding, ImVec2(6 * scale_, 4 * scale_));
-    bool open = ImGui::BeginTable("##videos", 8, tf);
+    bool open = ImGui::BeginTable("##videos", 9, tf);
     ImGui::PopStyleVar();
     if (!open) return;
     (void)W;
@@ -395,6 +398,7 @@ void App::draw_links_table() {
     ImGui::TableSetupColumn("Chaîne", ImGuiTableColumnFlags_WidthStretch, 1.4f, 2);
     ImGui::TableSetupColumn("Mise en ligne", 0, 104 * scale_, 6);
     ImGui::TableSetupColumn("Statut", 0, 92 * scale_, 3);
+    ImGui::TableSetupColumn("Format", ImGuiTableColumnFlags_NoSort, 84 * scale_, 99);
     ImGui::TableSetupColumn("Ajouté", 0, 92 * scale_, 4);
     ImGui::TableSetupColumn("Listes", ImGuiTableColumnFlags_WidthStretch | ImGuiTableColumnFlags_NoSort, 1.0f, 99);
     ImGui::TableSetupColumn("Identifiant", 0, 110 * scale_, 5);
@@ -454,6 +458,7 @@ void App::draw_links_table() {
                 ImGui::Separator();
                 if (ImGui::MenuItem("▶  Lire ici")) go = v.id;
                 if (ImGui::MenuItem("↓  Exporter (file d'export)")) enqueue(selected_ids());
+                if (ImGui::MenuItem("Format de téléchargement…")) ask_format(selected_ids());
                 if (ImGui::MenuItem("✝  Chercher l'origine (lien mort)")) origin = v.id;
                 if (ImGui::MenuItem("↻  Vérifier")) check_ids(selected_ids());
                 {
@@ -512,13 +517,22 @@ void App::draw_links_table() {
             ImGui::TableSetColumnIndex(4);
             ImGui::TextColored(status_color(v.status), "%s", v.checking ? "…" : tub::status_label(v.status));
             ImGui::TableSetColumnIndex(5);
-            ImGui::TextColored(FG2, "%s", v.added ? fmt_local(v.added, "%d/%m/%Y").c_str() : "");
+            {
+                // Grisé : pas de choix pour ce lien, le réglage de l'onglet Export s'applique.
+                bool own = v.format >= 0;
+                std::string ft = yt::short_format(yt::Format(own ? v.format : lib_.cfg.format), yt::Quality(own ? v.quality : lib_.cfg.quality));
+                ImGui::TextColored(own ? FG : GRAY, "%s", ft.c_str());
+                if (ImGui::IsItemHovered())
+                    ImGui::SetTooltip(own ? "Format choisi pour ce lien" : "Format de l'onglet Export (aucun choix pour ce lien)");
+            }
             ImGui::TableSetColumnIndex(6);
+            ImGui::TextColored(FG2, "%s", v.added ? fmt_local(v.added, "%d/%m/%Y").c_str() : "");
+            ImGui::TableSetColumnIndex(7);
             std::string ls;
             for (auto& l : v.lists) ls += (ls.empty() ? "" : ", ") + l;
             if (!v.file.empty()) ls = "↓ " + ls;
             ImGui::TextColored(FG2, "%s", ls.c_str());
-            ImGui::TableSetColumnIndex(7);
+            ImGui::TableSetColumnIndex(8);
             ImGui::TextColored(GRAY, "%s", v.id.c_str());
             ImGui::PopID();
         }
@@ -550,6 +564,43 @@ void App::draw_modals() {
         if (accent_button("Supprimer", RED, ImVec2(120 * scale_, 0))) { remove_videos(sel); confirm_delete_.clear(); ImGui::CloseCurrentPopup(); }
         ImGui::SameLine();
         if (ImGui::Button("Annuler", ImVec2(120 * scale_, 0))) { confirm_delete_.clear(); ImGui::CloseCurrentPopup(); }
+        ImGui::EndPopup();
+    }
+
+    // Format des liens importés. Seulement dans l'onglet Liens : ailleurs, le navigateur intégré
+    // passerait devant la fenêtre (elle s'ouvre alors au retour sur Liens).
+    const char* ftitle = "Format de téléchargement";
+    if (!fmt_ids_.empty() && view_ == View::Links && confirm_delete_.empty() && !ImGui::IsPopupOpen(ftitle)) ImGui::OpenPopup(ftitle);
+    ImGui::SetNextWindowPos(ImGui::GetMainViewport()->GetCenter(), ImGuiCond_Appearing, ImVec2(0.5f, 0.5f));
+    if (ImGui::BeginPopupModal(ftitle, nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
+        bool close = view_ != View::Links;
+        ImGui::Text("Télécharger ces %d lien(s) en :", int(fmt_ids_.size()));
+        ImGui::Spacing();
+        for (int f = 0; f < 3; ++f) {
+            if (f) ImGui::SameLine();
+            if (tab_button(yt::format_name(yt::Format(f)), fmt_format_ == f, ImVec2(128 * scale_, 0))) fmt_format_ = f;
+        }
+        for (int q = 0; q < 2; ++q) {
+            if (q) ImGui::SameLine();
+            if (tab_button(yt::quality_name(yt::Quality(q), yt::Format(fmt_format_)), fmt_quality_ == q, ImVec2(128 * scale_, 0))) fmt_quality_ = q;
+        }
+        ImGui::TextColored(FG2, fmt_format_ == 2 ? "Audio seul, converti en MP3." : "Vidéo + son.");
+        ImGui::Spacing();
+        ImGui::Separator();
+        ImGui::Spacing();
+        if (accent_button("Valider", ACCENT2, ImVec2(128 * scale_, 0))) { set_format(fmt_ids_, fmt_format_, fmt_quality_); close = true; }
+        if (ImGui::IsItemHovered()) ImGui::SetTooltip("Retenir ce format ; le téléchargement se lance plus tard.");
+        ImGui::SameLine();
+        if (accent_button("Valider et exporter", GREEN, ImVec2(180 * scale_, 0))) {
+            set_format(fmt_ids_, fmt_format_, fmt_quality_);
+            enqueue(fmt_ids_);
+            close = true;
+        }
+        if (ImGui::IsItemHovered()) ImGui::SetTooltip("Retenir ce format et ajouter les liens à la file d'export\n(« Lancer » reste à faire dans l'onglet Export).");
+        ImGui::SameLine();
+        if (ImGui::Button("Plus tard", ImVec2(110 * scale_, 0)) || ImGui::IsKeyPressed(ImGuiKey_Escape, false)) close = true;
+        if (ImGui::IsItemHovered()) ImGui::SetTooltip("Ne rien changer : bouton « Format… » quand vous voulez.");
+        if (close) { fmt_ids_.clear(); ImGui::CloseCurrentPopup(); }
         ImGui::EndPopup();
     }
 }
@@ -781,6 +832,16 @@ void App::draw_export() {
             ImGui::Selectable(j.title.c_str(), false, ImGuiSelectableFlags_SpanAllColumns);
             if (ImGui::BeginPopupContextItem("##jctx")) {
                 if (ImGui::MenuItem("Retirer de la file", nullptr, false, j.state != DlJob::Running)) remove = int(i);
+                if (ImGui::BeginMenu("Format", j.state != DlJob::Running && j.state != DlJob::Done)) {
+                    for (int f = 0; f < 3; ++f)
+                        for (int q = 0; q < 2; ++q)
+                            if (ImGui::MenuItem(yt::short_format(yt::Format(f), yt::Quality(q)).c_str(), nullptr,
+                                                int(j.format) == f && int(j.quality) == q)) {
+                                j.format = yt::Format(f);
+                                j.quality = yt::Quality(q);
+                            }
+                    ImGui::EndMenu();
+                }
                 if (ImGui::MenuItem("Relancer", nullptr, false, j.state == DlJob::Failed || j.state == DlJob::Stopped)) { j.state = DlJob::Waiting; j.error.clear(); }
                 if (!j.file.empty() && ImGui::MenuItem("Afficher le fichier")) show_in_folder(j.file);
                 if (ImGui::MenuItem("Copier le lien")) SDL_SetClipboardText(j.url.c_str());
