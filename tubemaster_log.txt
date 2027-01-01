@@ -1,0 +1,51 @@
+22:45:49 journal : TubeMaster prêt — 0 lien(s), 0 liste(s).
+22:45:51 journal : Import de « liens_test.txt » : 6 lien(s), 5 nouveau(x), 1 déjà présent(s) → liste « liens_test ».
+22:45:51 SELFTEST import : 5 liens, 0 en ligne, 0 morts, 5 inconnus
+22:45:51 journal : Vérification terminée : 5 lien(s), 2 mort(s) dans la bibliothèque.
+22:45:53 polices : 5 caractère(s) supplémentaire(s)
+22:46:03 SELFTEST vérification : 5 liens, 3 en ligne, 2 morts, 0 inconnus
+22:46:03 SELFTEST   dQw4w9WgXcQ En ligne | Rick Astley - Never Gonna Give You Up (Official Video) (4K Remaster) | Rick Astley
+22:46:03 SELFTEST   jNQXAC9IVRw En ligne | Me at the zoo | jawed
+22:46:03 SELFTEST   -7m9G8IwJ8c Supprimée | (vidéo indisponible) | 
+22:46:03 SELFTEST   H47Gmw39i1E Supprimée | (vidéo indisponible) | 
+22:46:03 SELFTEST   9bZkp7q19f0 En ligne | PSY - GANGNAM STYLE(강남스타일) M/V | officialpsy
+22:46:03 webview : chargeur officiel OK
+22:46:03 SELFTEST lecture de jNQXAC9IVRw
+22:46:23 SELFTEST lecteur : "Me at the zoo - YouTube | 0x0 t=0.0 pause"
+22:46:27 journal : Recherche d'origine de -7m9G8IwJ8c…
+22:47:09 SELFTEST lien mort -7m9G8IwJ8c : YouTube 404, 2 capture(s), titre «  », chaîne «  », date 
+22:47:09 webview : chargeur officiel OK
+22:47:09 journal : Recherche d'origine de jNQXAC9IVRw…
+22:47:29 SELFTEST archives jNQXAC9IVRw : 0 capture(s), titre «  », chaîne «  », date , vues , capture 
+22:47:29 journal : 1 lien(s) ajouté(s) à la file d'export (MP3 max).
+22:47:29 journal : 1 lien(s) ajouté(s) à la file d'export (MKV 720p).
+22:47:29 journal : Téléchargement de yt-dlp : https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe
+22:47:29 journal : Téléchargement de ffmpeg : https://github.com/yt-dlp/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl.zip
+22:47:29 journal : Téléchargement de deno : https://github.com/denoland/deno/releases/latest/download/deno-x86_64-pc-windows-msvc.zip
+22:47:29 SELFTEST outils avant l'export : yt-dlp , ffmpeg , deno 
+22:47:29 SELFTEST export lancé, yt-dlp ABSENT, ffmpeg ABSENT
+22:47:29 SELFTEST navigateur (Filmot) : "Verify You're Human | https://filmot.com/captcha-verify"
+22:47:29 journal : yt-dlp installé : D:\a\TubeMaster\TubeMaster\app\yt-dlp.exe
+22:47:30 journal : deno installé : D:\a\TubeMaster\TubeMaster\app\deno.exe
+22:47:31 journal : ffmpeg installé : D:\a\TubeMaster\TubeMaster\app\ffmpeg.exe
+22:47:31 export : yt-dlp --newline --no-playlist --encoding utf-8 --no-simulate --print "after_move:TMFILE:%(filepath)s" --windows-filenames --ffmpeg-location D:\a\TubeMaster\TubeMaster\app --js-runtimes deno:D:\a\TubeMaster\TubeMaster\app\deno.exe -f "bv*[height<=720]+ba/b[height<=720]/bv*+ba/b" --merge-output-format mkv --remux-video mkv -o "D:\a\TubeMaster\TubeMaster\app\exports_test\MKV-720p/%(title)s.%(ext)s" https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/720/Big_Buck_Bunny_720_10s_1MB.mp4
+22:47:36 export : yt-dlp --newline --no-playlist --encoding utf-8 --no-simulate --print "after_move:TMFILE:%(filepath)s" --windows-filenames --ffmpeg-location D:\a\TubeMaster\TubeMaster\app --js-runtimes deno:D:\a\TubeMaster\TubeMaster\app\deno.exe -f bv*[ext=mp4]+ba[ext=m4a]/bv*+ba/b --merge-output-format mp4 --remux-video mp4 -o "D:\a\TubeMaster\TubeMaster\app\exports_test\MP4-max/%(title)s.%(ext)s" https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/720/Big_Buck_Bunny_720_10s_1MB.mp4
+22:47:38 export : yt-dlp --newline --no-playlist --encoding utf-8 --no-simulate --print "after_move:TMFILE:%(filepath)s" --windows-filenames --ffmpeg-location D:\a\TubeMaster\TubeMaster\app --js-runtimes deno:D:\a\TubeMaster\TubeMaster\app\deno.exe -f ba/b -x --audio-format mp3 --audio-quality 0 -o "D:\a\TubeMaster\TubeMaster\app\exports_test\MP3-max/%(title)s.%(ext)s" http://127.0.0.1:8765/test.wav
+22:47:41 export : yt-dlp --newline --no-playlist --encoding utf-8 --no-simulate --print "after_move:TMFILE:%(filepath)s" --windows-filenames --ffmpeg-location D:\a\TubeMaster\TubeMaster\app --js-runtimes deno:D:\a\TubeMaster\TubeMaster\app\deno.exe -f ba/b -x --audio-format mp3 --audio-quality 0 -o "D:\a\TubeMaster\TubeMaster\app\exports_test\MP3-max/%(title)s.%(ext)s" https://www.youtube.com/watch?v=jNQXAC9IVRw
+22:47:45 export : yt-dlp --newline --no-playlist --encoding utf-8 --no-simulate --print "after_move:TMFILE:%(filepath)s" --windows-filenames --ffmpeg-location D:\a\TubeMaster\TubeMaster\app --js-runtimes deno:D:\a\TubeMaster\TubeMaster\app\deno.exe -f "bv*[height<=720]+ba/b[height<=720]/bv*+ba/b" --merge-output-format mkv --remux-video mkv -o "D:\a\TubeMaster\TubeMaster\app\exports_test\MKV-720p/%(title)s.%(ext)s" https://www.youtube.com/watch?v=jNQXAC9IVRw
+22:47:48 journal : Export terminé : 3 réussi(s), 2 en erreur.
+22:47:48 SELFTEST export « Essai MKV 720p » MKV : terminé, D:\a\TubeMaster\TubeMaster\app\exports_test\MKV-720p\Big_Buck_Bunny_720_10s_1MB.mkv (968226 octets)
+22:47:48 SELFTEST export « Essai MP4 max » MP4 : terminé, D:\a\TubeMaster\TubeMaster\app\exports_test\MP4-max\Big_Buck_Bunny_720_10s_1MB.mp4 (969201 octets)
+22:47:48 SELFTEST export « Essai MP3 » MP3 : terminé, D:\a\TubeMaster\TubeMaster\app\exports_test\MP3-max\test.mp3 (29645 octets)
+22:47:48 SELFTEST export « Me at the zoo » MP3 : ERREUR, pas de fichier — ERROR: [youtube] jNQXAC9IVRw: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentic
+22:47:48 SELFTEST export « Me at the zoo » MKV : ERREUR, pas de fichier — ERROR: [youtube] jNQXAC9IVRw: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentic
+22:48:25 journal : Retrouvé dans les archives : « Meatthezoo » — jawed
+22:48:45 SELFTEST miniatures conservées : 3
+22:48:45 SELFTEST date de mise en ligne dQw4w9WgXcQ : 24/10/2009
+22:48:45 SELFTEST date de mise en ligne jNQXAC9IVRw : 23/04/2005
+22:48:45 SELFTEST date de mise en ligne -7m9G8IwJ8c : 
+22:48:45 SELFTEST date de mise en ligne H47Gmw39i1E : 
+22:48:45 SELFTEST date de mise en ligne 9bZkp7q19f0 : 15/07/2012
+22:48:45 journal : 3 lien(s) rangé(s) dans 3 liste(s) de chaîne, 2 sans chaîne connue (non déplacé(s)).
+22:48:45 SELFTEST listes après rangement par chaîne : liens_test ; jawed ; officialpsy ; Rick Astley ; 
+22:48:53 SELFTEST fin : 5 liens, 3 en ligne, 2 morts, 0 inconnus
